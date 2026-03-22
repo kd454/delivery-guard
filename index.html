@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeliveryGuard — Agentic AI Case Study</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#F5F0E8;--ink2:#EDE8DF;--ink3:#E4DDD2;--ink4:#D9D1C4;
+  --white:#2C2416;--off:#3D3020;--muted:#7A6A52;--faint:#A89880;
+  --border:rgba(44,36,22,0.1);--border2:rgba(44,36,22,0.05);
+  --amber:#B8860B;--amber2:#DAA520;--amber-bg:rgba(184,134,11,0.1);
+  --red:#C0392B;--red-bg:rgba(192,57,43,0.08);
+  --green:#2E7D32;--green-bg:rgba(46,125,50,0.08);
+  --blue:#1565C0;--blue-bg:rgba(21,101,192,0.08);
+  --purple:#6A1B9A;--purple-bg:rgba(106,27,154,0.08);
+  --orange:#E65100;--teal:#00695C;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--ink);color:var(--off);overflow-x:hidden;line-height:1.6;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:rgba(44,36,22,0.15);border-radius:99px;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.012'/%3E%3C/svg%3E");pointer-events:none;z-index:0;}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 40px;display:flex;align-items:center;justify-content:space-between;background:rgba(245,240,232,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-brand{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600;color:var(--amber);}
+.nav-links{display:flex;gap:28px;}
+.nav-link{font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;transition:color 0.2s;}
+.nav-link:hover{color:var(--off);}
+.nav-tag{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);border:1px solid var(--border);padding:4px 14px;border-radius:99px;letter-spacing:1px;text-transform:uppercase;}
+
+/* LAYOUT */
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 40px;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px 0 80px;border-bottom:1px solid rgba(44,36,22,0.08);position:relative;overflow:hidden;}
+.hero-glow1{position:absolute;top:-300px;right:-200px;width:800px;height:800px;background:radial-gradient(circle,rgba(184,134,11,0.08),transparent 60%);pointer-events:none;}
+.hero-glow2{position:absolute;bottom:-200px;left:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(106,27,154,0.05),transparent 60%);pointer-events:none;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--amber-bg);border:1px solid rgba(184,134,11,0.25);border-radius:99px;padding:6px 16px;margin-bottom:28px;}
+.hero-eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--amber);animation:pulse 2s infinite;}
+.hero-eyebrow-text{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--amber);letter-spacing:1.5px;text-transform:uppercase;}
+.hero-title{font-family:'DM Serif Display',serif;font-size:clamp(22px,2.8vw,36px);line-height:1.2;letter-spacing:-0.5px;margin-bottom:28px;color:var(--white);max-width:680px;}
+.hero-title em{color:var(--amber);font-style:italic;}
+.hero-title .line2{color:rgba(44,36,22,0.45);}
+.hero-sub{font-size:20px;font-weight:400;color:var(--muted);max-width:560px;line-height:1.7;margin-bottom:52px;}
+.hero-sub strong{color:var(--off);font-weight:600;}
+.hero-stats{display:flex;gap:0;flex-wrap:nowrap;width:100%;}
+.hstat{padding:20px 24px;border:1px solid rgba(44,36,22,0.1);border-right:none;background:var(--ink2);flex:1;min-width:0;}
+.hstat:first-child{border-radius:12px 0 0 12px;}
+.hstat:last-child{border-right:1px solid rgba(44,36,22,0.1);border-radius:0 12px 12px 0;}
+.hstat-n{font-family:'DM Serif Display',serif;font-size:38px;line-height:1;margin-bottom:5px;}
+.hstat-l{font-size:14px;color:var(--muted);font-weight:500;}
+
+/* SECTION BASE */
+.section{padding:96px 0;border-bottom:1px solid rgba(44,36,22,0.08);}
+.sec-eyebrow{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.sec-eyebrow::before{content:'';width:20px;height:1px;background:var(--faint);}
+.sec-title{font-family:'DM Serif Display',serif;font-size:clamp(38px,4.5vw,58px);line-height:1.05;letter-spacing:-1px;margin-bottom:20px;color:var(--white);}
+.sec-title em{color:var(--amber);font-style:italic;}
+.sec-body{font-size:18px;font-weight:400;color:var(--muted);max-width:620px;line-height:1.75;margin-bottom:52px;}
+
+/* ── PROBLEM SECTION ── */
+.context-bar{background:var(--ink2);border:1px solid rgba(44,36,22,0.1);border-radius:14px;padding:24px 28px;margin-bottom:40px;display:flex;align-items:flex-start;gap:20px;}
+.context-bar-icon{font-size:26px;flex-shrink:0;margin-top:2px;}
+.context-bar-title{font-size:17px;font-weight:700;color:var(--white);margin-bottom:8px;}
+.context-bar-desc{font-size:16px;color:var(--muted);line-height:1.65;margin-bottom:12px;}
+.tool-chips{display:flex;gap:8px;flex-wrap:wrap;}
+.tool-chip{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;padding:3px 12px;border-radius:5px;}
+.tc-slack{background:rgba(74,21,75,0.35);color:#E879F9;border:1px solid rgba(232,121,249,0.2);}
+.tc-teams{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(96,165,250,0.2);}
+.tc-confluence{background:var(--green-bg);color:var(--green);border:1px solid rgba(52,211,153,0.2);}
+.tc-jira{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(96,165,250,0.2);}
+.tc-github{background:rgba(255,255,255,0.05);color:var(--off);border:1px solid var(--border);}
+
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-bottom:52px;}
+.ss-card{background:var(--ink2);border:1px solid rgba(44,36,22,0.1);padding:24px 20px;text-align:center;}
+.ss-card:first-child{border-radius:12px 0 0 12px;}
+.ss-card:last-child{border-radius:0 12px 12px 0;}
+.ss-n{font-family:'DM Serif Display',serif;font-size:44px;line-height:1;margin-bottom:6px;}
+.ss-l{font-size:15px;color:var(--muted);line-height:1.4;}
+
+.cause-cat-label{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;margin:44px 0 18px;display:flex;align-items:center;gap:12px;}
+.cause-cat-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.cause-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:8px;}
+.cc{background:var(--ink2);border:1px solid rgba(44,36,22,0.1);border-radius:14px;padding:24px;position:relative;overflow:hidden;transition:border-color 0.2s;}
+.cc:hover{border-color:rgba(255,255,255,0.14);}
+.cc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:14px 14px 0 0;}
+.cc-amber::before{background:linear-gradient(90deg,var(--amber),#FCD34D);}
+.cc-red::before{background:linear-gradient(90deg,var(--red),#FCA5A5);}
+.cc-blue::before{background:linear-gradient(90deg,var(--blue),#93C5FD);}
+.cc-purple::before{background:linear-gradient(90deg,var(--purple),#C4B5FD);}
+.cc-orange::before{background:linear-gradient(90deg,var(--orange),#FDBA74);}
+.cc-teal::before{background:linear-gradient(90deg,var(--teal),#5EEAD4);}
+.cc-green::before{background:linear-gradient(90deg,var(--green),#6EE7B7);}
+.cc-num{position:absolute;top:16px;right:16px;font-family:'DM Serif Display',serif;font-size:44px;opacity:0.06;line-height:1;}
+.cc-icon{font-size:24px;margin-bottom:12px;}
+.cc-title{font-size:17px;font-weight:700;color:var(--white);margin-bottom:8px;line-height:1.3;}
+.cc-desc{font-size:15px;color:var(--muted);line-height:1.65;margin-bottom:12px;}
+.cc-owner{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;padding:3px 10px;border-radius:5px;text-transform:uppercase;letter-spacing:0.3px;margin-bottom:12px;}
+.own-dev{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(96,165,250,0.2);}
+.own-pm{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(245,158,11,0.2);}
+.own-process{background:var(--purple-bg);color:var(--purple);border:1px solid rgba(167,139,250,0.2);}
+.own-ext{background:rgba(251,146,60,0.1);color:var(--orange);border:1px solid rgba(251,146,60,0.2);}
+.own-mgmt{background:var(--red-bg);color:var(--red);border:1px solid rgba(248,113,113,0.2);}
+.own-ops{background:var(--green-bg);color:var(--green);border:1px solid rgba(52,211,153,0.2);}
+.subcases{display:flex;flex-direction:column;gap:5px;}
+.subcase{background:rgba(44,36,22,0.04);border:1px solid rgba(44,36,22,0.08);border-radius:7px;padding:9px 12px;font-size:14px;color:var(--off);line-height:1.5;display:flex;gap:8px;align-items:flex-start;}
+.sc-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.sd-amber{background:var(--amber);}
+.sd-red{background:var(--red);}
+.sd-blue{background:var(--blue);}
+.sd-purple{background:var(--purple);}
+.sd-orange{background:var(--orange);}
+
+.cc-wide{background:var(--ink2);border:1px solid rgba(44,36,22,0.1);border-radius:14px;padding:28px;position:relative;overflow:hidden;}
+.cc-wide::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:14px 14px 0 0;background:linear-gradient(90deg,var(--red),var(--purple),var(--blue),var(--green));}
+.sprint-cases{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px;}
+.sprint-case{background:var(--ink3);border:1px solid rgba(44,36,22,0.1);border-radius:10px;padding:14px;}
+.sc-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.sc-title{font-size:15px;font-weight:700;color:var(--white);margin-bottom:6px;line-height:1.3;}
+.sc-desc{font-size:14px;color:var(--muted);line-height:1.55;}
+
+.hidden-cost{background:rgba(192,57,43,0.04);border:1px solid rgba(192,57,43,0.14);border-radius:14px;padding:32px;margin-top:48px;display:grid;grid-template-columns:1fr 2fr;gap:40px;align-items:start;}
+.hc-left{}
+.hc-eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--red);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;}
+.hc-title{font-family:'DM Serif Display',serif;font-size:36px;color:var(--white);line-height:1.1;}
+.hc-title em{color:var(--red);font-style:italic;}
+.hc-items{display:flex;flex-direction:column;gap:12px;}
+.hc-item{display:flex;gap:12px;font-size:16px;color:var(--off);line-height:1.6;}
+.hc-arrow{color:var(--red);font-weight:700;flex-shrink:0;margin-top:2px;}
+
+/* ── AGENTIC ARCHITECTURE ── */
+.agentic-vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:48px;}
+.vs-card{background:var(--ink2);border:1px solid rgba(44,36,22,0.1);border-radius:14px;padding:28px;}
+.vs-card.bad{border-color:rgba(192,57,43,0.2);}
+.vs-card.good{border-color:rgba(46,125,50,0.2);background:rgba(46,125,50,0.03);}
+.vs-label{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px;padding:4px 12px;border-radius:5px;display:inline-block;}
+.vsl-bad{background:var(--red-bg);color:var(--red);}
+.vsl-good{background:var(--green-bg);color:var(--green);}
+.vs-title{font-size:19px;font-weight:700;color:var(--white);margin-bottom:12px;}
+.vs-items{display:flex;flex-direction:column;gap:8px;}
+.vs-item{font-size:15px;color:var(--muted);display:flex;gap:8px;line-height:1.5;}
+.vs-item.good-item{color:var(--off);}
+.vs-icon{flex-shrink:0;margin-top:1px;}
+
+/* agentic loop diagram */
+.loop-diagram{background:var(--ink2);border:1px solid rgba(44,36,22,0.12);border-radius:16px;padding:36px;margin-bottom:48px;}
+.loop-title{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:32px;}
+.loops-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;}
+.loop-card{background:var(--ink3);border:1px solid rgba(44,36,22,0.1);padding:24px;position:relative;}
+.loop-card:first-child{border-radius:12px 0 0 12px;}
+.loop-card:last-child{border-radius:0 12px 12px 0;}
+.loop-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.l1::before{background:var(--blue);}
+.l2::before{background:var(--purple);}
+.l3::before{background:var(--amber);}
+.l4::before{background:var(--green);}
+.loop-num{font-family:'DM Serif Display',serif;font-size:40px;color:rgba(255,255,255,0.05);line-height:1;margin-bottom:12px;}
+.loop-icon{font-size:22px;margin-bottom:10px;}
+.loop-name{font-size:16px;font-weight:700;color:var(--white);margin-bottom:6px;}
+.loop-freq{font-family:'JetBrains Mono',monospace;font-size:12px;margin-bottom:10px;padding:2px 8px;border-radius:4px;display:inline-block;}
+.lf-blue{background:var(--blue-bg);color:var(--blue);}
+.lf-purple{background:var(--purple-bg);color:var(--purple);}
+.lf-amber{background:var(--amber-bg);color:var(--amber);}
+.lf-green{background:var(--green-bg);color:var(--green);}
+.loop-desc{font-size:15px;color:var(--muted);line-height:1.6;}
+.loop-steps{margin-top:12px;display:flex;flex-direction:column;gap:5px;}
+.loop-step{font-size:14px;color:var(--off);display:flex;gap:7px;line-height:1.5;}
+.loop-step-dot{width:4px;height:4px;border-radius:50%;flex-shrink:0;margin-top:6px;background:rgba(44,36,22,0.3);}
+
+/* tool connections */
+.tools-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:48px;}
+.tool-card{background:var(--ink2);border:1px solid rgba(44,36,22,0.1);border-radius:12px;padding:18px 16px;display:flex;flex-direction:column;gap:8px;}
+.tool-icon{font-size:20px;}
+.tool-name{font-size:15px;font-weight:700;color:var(--white);}
+.tool-use{font-size:14px;color:var(--muted);line-height:1.5;}
+.tool-badge{font-family:'JetBrains Mono',monospace;font-size:11px;padding:2px 7px;border-radius:4px;display:inline-block;text-transform:uppercase;letter-spacing:0.5px;width:fit-content;}
+.tb-read{background:var(--blue-bg);color:var(--blue);}
+.tb-write{background:var(--amber-bg);color:var(--amber);}
+.tb-watch{background:var(--purple-bg);color:var(--purple);}
+.tb-alert{background:var(--red-bg);color:var(--red);}
+
+/* prompt chain */
+.prompt-chain{display:flex;flex-direction:column;gap:10px;margin-top:32px;}
+.pb{background:#EDE8DF;border:1px solid rgba(44,36,22,0.12);border-radius:10px;overflow:hidden;}
+.pb-header{padding:10px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(44,36,22,0.1);background:rgba(44,36,22,0.04);}
+.pb-role{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:1px;padding:2px 8px;border-radius:4px;}
+.role-sys{background:#7C3AED;color:#fff;}
+.role-usr{background:#2563EB;color:#fff;}
+.role-ast{background:#059669;color:#fff;}
+.pb-label{font-size:14px;color:var(--muted);font-weight:500;}
+.pb-body{padding:16px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#3D3020;line-height:1.7;white-space:pre-wrap;}
+.pb-body .hl{color:var(--amber);}
+.pb-body .hl2{color:var(--green);}
+.pb-body .hl3{color:var(--red);}
+
+/* decision tree */
+.decision-tree{background:var(--ink2);border:1px solid rgba(44,36,22,0.12);border-radius:16px;padding:36px;margin-top:32px;}
+.dt-title{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:28px;}
+.dt-row{display:flex;gap:10px;align-items:stretch;margin-bottom:10px;}
+.dt-condition{background:var(--ink3);border:1px solid rgba(44,36,22,0.1);border-radius:9px;padding:14px 18px;flex:1;font-size:15px;color:var(--off);line-height:1.5;}
+.dt-condition strong{color:var(--white);font-weight:700;}
+.dt-arrow{display:flex;align-items:center;color:var(--amber);font-size:16px;padding:0 4px;flex-shrink:0;}
+.dt-action{background:var(--ink3);border:1px solid rgba(44,36,22,0.1);border-radius:9px;padding:14px 18px;flex:1.5;font-size:15px;line-height:1.5;}
+.dt-action strong{font-weight:700;}
+.act-amber{color:var(--amber);}
+.act-red{color:var(--red);}
+.act-green{color:var(--green);}
+.act-blue{color:var(--blue);}
+.act-purple{color:var(--purple);}
+
+/* ── DEMO ── */
+.demo-wrap{background:var(--ink2);border:1px solid rgba(44,36,22,0.12);border-radius:20px;overflow:hidden;margin-top:48px;box-shadow:0 4px 40px rgba(44,36,22,0.08);}
+.demo-topbar{background:var(--ink3);padding:14px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(44,36,22,0.1);}
+.dtb-dots{display:flex;gap:6px;}
+.dtb-dot{width:10px;height:10px;border-radius:50%;}
+.dtb-r{background:#EF4444;}.dtb-y{background:#F59E0B;}.dtb-g{background:#10B981;}
+.dtb-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-left:8px;}
+.demo-tabs{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid rgba(44,36,22,0.1);background:var(--ink3);}
+.demo-tabs::-webkit-scrollbar{display:none;}
+.dtab{
+  padding:12px 8px;font-size:12px;font-weight:600;
+  color:var(--muted);cursor:pointer;
+  border-bottom:3px solid transparent;
+  border-right:1px solid rgba(44,36,22,0.08);
+  transition:all 0.18s;font-family:'DM Sans',sans-serif;
+  background:var(--ink3);
+  border-top:none;border-left:none;
+  white-space:normal;text-align:center;
+  line-height:1.3;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  min-height:60px;
+}
+.dtab:last-child{border-right:none;}
+.dtab:hover{background:var(--ink2);color:var(--off);}
+.dtab.active{
+  color:var(--amber);
+  border-bottom-color:var(--amber);
+  background:var(--ink2);
+  font-weight:700;
+}
+.dpanel{display:none;}
+.dpanel.active{display:block;}
+
+/* SLACK UI */
+.slack-ui{display:flex;height:580px;}
+.s-sidebar{width:200px;background:#2C1F3A;border-right:1px solid rgba(255,255,255,0.05);padding:16px 0;flex-shrink:0;}
+.s-ws{padding:0 16px 14px;border-bottom:1px solid rgba(255,255,255,0.05);margin-bottom:12px;}
+.s-ws-name{font-size:15px;font-weight:700;color:#fff;margin-bottom:2px;}
+.s-ws-status{font-size:13px;color:rgba(255,255,255,0.35);display:flex;align-items:center;gap:4px;}
+.s-online{width:6px;height:6px;border-radius:50%;background:#10B981;}
+.s-section{padding:0 8px;margin-bottom:6px;}
+.s-sec-label{font-size:12px;font-weight:700;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:0.5px;padding:4px 8px;margin-bottom:3px;}
+.s-ch{padding:6px 8px;border-radius:4px;font-size:14px;color:rgba(255,255,255,0.45);cursor:pointer;display:flex;align-items:center;gap:6px;transition:background 0.15s;user-select:none;}
+.s-ch:hover{background:rgba(255,255,255,0.06);}.s-ch.active{background:rgba(245,158,11,0.15);color:var(--amber);}
+.s-badge{margin-left:auto;background:#EF4444;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;}
+.s-main{flex:1;display:flex;flex-direction:column;background:#1C2128;overflow:hidden;}
+.s-header{padding:13px 20px;border-bottom:1px solid rgba(255,255,255,0.05);display:flex;align-items:center;gap:8px;}
+.s-hname{font-size:16px;font-weight:700;color:#fff;}
+.s-hdesc{font-size:13px;color:rgba(255,255,255,0.3);margin-left:4px;}
+.s-msgs{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:4px;}
+.s-msgs::-webkit-scrollbar{width:2px;}
+.s-msg{display:flex;gap:10px;padding:3px 0;}
+.s-av{width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;margin-top:2px;}
+.av-bot{background:linear-gradient(135deg,#F59E0B,#D97706);}
+.av-dev{background:linear-gradient(135deg,#3B82F6,#1D4ED8);}
+.av-lead{background:linear-gradient(135deg,#8B5CF6,#6D28D9);}
+.av-pm{background:linear-gradient(135deg,#EF4444,#DC2626);}
+.av-sys{background:linear-gradient(135deg,#0EA5E9,#0284C7);}
+.s-mhdr{display:flex;align-items:baseline;gap:8px;margin-bottom:3px;}
+.s-mname{font-size:15px;font-weight:700;color:#fff;}
+.s-mtime{font-size:12px;color:rgba(255,255,255,0.25);}
+.s-mtext{font-size:14px;color:rgba(255,255,255,0.78);line-height:1.55;}
+.s-mtext code{background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber);}
+
+/* agent cards */
+.ac{background:#F9F5EE;border:1px solid rgba(44,36,22,0.12);border-radius:10px;overflow:hidden;margin-top:6px;max-width:480px;}
+.ac-hdr{padding:10px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);}
+.ac-icon{font-size:15px;}
+.ac-title{font-size:15px;font-weight:700;}
+.ac-body{padding:12px 14px;}
+.ac-row{display:flex;justify-content:space-between;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(44,36,22,0.07);font-size:14px;gap:12px;}
+.ac-row:last-child{border-bottom:none;}
+.ac-lbl{color:var(--muted);flex-shrink:0;}
+.ac-val{color:var(--white);font-weight:600;text-align:right;}
+.ac-val.warn{color:var(--amber);}
+.ac-val.danger{color:var(--red);}
+.ac-val.ok{color:var(--green);}
+.ac-flag{margin-top:8px;border-radius:7px;padding:9px 13px;font-size:14px;line-height:1.5;}
+.flag-red{background:var(--red-bg);border:1px solid rgba(248,113,113,0.18);color:var(--red);}
+.flag-amber{background:var(--amber-bg);border:1px solid rgba(245,158,11,0.18);color:var(--amber);}
+.flag-green{background:var(--green-bg);border:1px solid rgba(52,211,153,0.18);color:var(--green);}
+.flag-blue{background:var(--blue-bg);border:1px solid rgba(96,165,250,0.18);color:var(--blue);}
+
+/* proactive alert */
+.proactive-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.2);border-radius:6px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--purple);margin-bottom:4px;}
+.proactive-badge::before{content:'⚡';font-size:10px;}
+
+/* digest */
+.digest{background:#F9F5EE;border:1px solid rgba(44,36,22,0.12);border-radius:10px;overflow:hidden;margin-top:6px;max-width:520px;}
+.digest-hdr{background:var(--green-bg);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:8px;}
+.digest-title{font-size:15px;font-weight:700;color:var(--green);}
+.digest-body{padding:14px;}
+.d-stat{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(44,36,22,0.07);font-size:14px;}
+.d-stat:last-of-type{border-bottom:none;}
+.d-lbl{color:var(--muted);}
+.d-val{font-weight:700;color:var(--white);}
+.d-bars{display:flex;gap:8px;margin:12px 0;}
+.d-bar-item{flex:1;}
+.d-bar-lbl{font-size:13px;margin-bottom:4px;font-weight:600;}
+.d-bar{height:6px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;}
+.d-bar-fill{height:100%;border-radius:99px;}
+.d-performers{margin-top:10px;}
+.d-perf-lbl{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;font-weight:600;}
+.d-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.d-chip{background:var(--green-bg);border:1px solid rgba(52,211,153,0.2);color:var(--green);font-size:14px;font-weight:600;padding:3px 10px;border-radius:99px;}
+
+.s-input-wrap{padding:12px 16px;border-top:1px solid rgba(255,255,255,0.05);}
+.s-input{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:9px 14px;display:flex;align-items:center;gap:8px;}
+.s-input-text{flex:1;font-size:13px;color:rgba(255,255,255,0.2);}
+.s-input-icon{font-size:15px;opacity:0.3;}
+
+/* OUTCOMES */
+.outcomes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:48px;}
+.oc{background:var(--ink2);border:1px solid rgba(44,36,22,0.1);padding:30px;}
+.oc:first-child{border-radius:12px 0 0 12px;}
+.oc:last-child{border-radius:0 12px 12px 0;}
+.oc-n{font-family:'DM Serif Display',serif;font-size:52px;line-height:1;margin-bottom:8px;}
+.oc-title{font-size:16px;font-weight:700;color:var(--white);margin-bottom:8px;}
+.oc-desc{font-size:15px;color:var(--muted);line-height:1.6;}
+
+/* vs table */
+.vs-table{width:100%;border-collapse:collapse;margin-top:32px;}
+.vs-table th{font-family:'JetBrains Mono',monospace;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);padding:12px 16px;text-align:left;border-bottom:1px solid rgba(44,36,22,0.12);}
+.vs-table td{font-size:15px;color:var(--off);padding:12px 16px;border-bottom:1px solid rgba(44,36,22,0.07);vertical-align:top;}
+.vs-table tr:last-child td{border-bottom:none;}
+.vs-table .col-feature{color:var(--muted);font-weight:500;}
+.vs-table .col-bad{color:var(--red);}
+.vs-table .col-good{color:var(--green);}
+.vs-table .col-tool{color:var(--muted);}
+.check{color:var(--green);}
+.cross{color:var(--red);}
+.partial{color:var(--amber);}
+
+/* FOOTER */
+.footer{padding:60px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;}
+.footer-brand{font-family:'DM Serif Display',serif;font-size:30px;color:rgba(44,36,22,0.3);}
+.footer-brand em{color:rgba(184,134,11,0.5);font-style:italic;}
+.footer-note{font-family:'JetBrains Mono',monospace;font-size:13px;color:rgba(44,36,22,0.3);}
+
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--amber);}
+.live::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--amber);animation:pulse 2s infinite;flex-shrink:0;}
+.live-purple{color:var(--purple);}
+.live-purple::before{background:var(--purple);}
+
+@media(max-width:900px){
+  .cause-grid{grid-template-columns:1fr 1fr;}
+  .loops-grid{grid-template-columns:1fr 1fr;}
+  .tools-grid{grid-template-columns:1fr 1fr;}
+  .stat-strip{grid-template-columns:1fr 1fr;}
+  .sprint-cases{grid-template-columns:1fr 1fr;}
+  .agentic-vs{grid-template-columns:1fr;}
+  .outcomes-grid{grid-template-columns:1fr;}
+  .hidden-cost{grid-template-columns:1fr;}
+}
+@media(max-width:900px){
+  .demo-tabs{grid-template-columns:repeat(4,1fr);}
+  .cause-grid{grid-template-columns:1fr 1fr;}
+  .loops-grid{grid-template-columns:1fr 1fr;}
+  .tools-grid{grid-template-columns:1fr 1fr;}
+  .stat-strip{grid-template-columns:1fr 1fr;}
+  .sprint-cases{grid-template-columns:1fr 1fr;}
+  .agentic-vs{grid-template-columns:1fr;}
+  .outcomes-grid{grid-template-columns:1fr;}
+  .hidden-cost{grid-template-columns:1fr;}
+}
+@media(max-width:640px){
+  .wrap{padding:0 20px;}
+  .cause-grid{grid-template-columns:1fr;}
+  .sprint-cases{grid-template-columns:1fr;}
+  .s-sidebar{display:none;}
+  .nav{padding:12px 20px;}
+  .nav-links{display:none;}
+  .hero-stats{flex-wrap:wrap;}
+  .hstat{flex:1 1 45%;}
+  .hstat:nth-child(2){border-right:1px solid rgba(44,36,22,0.1);}
+  .hstat:nth-child(3){border-right:none;}
+  .hstat:first-child{border-radius:12px 12px 0 0;border-bottom:none;}
+  .demo-tabs{grid-template-columns:repeat(2,1fr);}
+  .dtab{font-size:11px;padding:10px 6px;}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">⚡ DeliveryGuard</div>
+  <div class="nav-links">
+    <a class="nav-link" href="#demo">Live Demo</a>
+    <a class="nav-link" href="#problem">Problem</a>
+    <a class="nav-link" href="#agent">Architecture</a>
+    <a class="nav-link" href="#outcomes">Outcomes</a>
+  </div>
+  <div class="nav-tag">Agentic AI · Case Study</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow1"></div>
+  <div class="hero-glow2"></div>
+  <div class="wrap">
+    <div class="hero-eyebrow"><div class="hero-eyebrow-dot"></div><div class="hero-eyebrow-text">Agentic AI · Engineering Delivery Intelligence</div></div>
+    <h1 class="hero-title">
+      Not every sprint failure is a developer problem. Now there's an agent that <em>knows the difference.</em>
+    </h1>
+    <p class="hero-sub">DeliveryGuard is a <strong>genuinely autonomous agent</strong> that knows the difference. See it in action first. Then read how it works.</p>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-n" style="color:var(--red)">60%+</div><div class="hstat-l">Sprints with unreported spillover causes</div></div>
+      <div class="hstat"><div class="hstat-n" style="color:var(--amber)">9</div><div class="hstat-l">Root cause categories tracked</div></div>
+      <div class="hstat"><div class="hstat-n" style="color:var(--blue)">4</div><div class="hstat-l">Autonomous agent loops running</div></div>
+      <div class="hstat"><div class="hstat-n" style="color:var(--green)">0</div><div class="hstat-l">Human triggers needed</div></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- DEMO -->
+<div class="section" id="demo">
+  <div class="wrap">
+    <div class="sec-eyebrow">01 — Agent in Action</div>
+    <h2 class="sec-title">Watch it work before<br/>we explain <em>how.</em></h2>
+    <p class="sec-body">Seven real scenarios. No human triggered any of them. DeliveryGuard detected each situation autonomously — from Jira, GitHub, and team calendars — reasoned about risk, and acted. Scroll right to see all seven.</p>
+    <div class="demo-wrap">
+      <div class="demo-topbar">
+        <div class="dtb-dots"><div class="dtb-dot dtb-r"></div><div class="dtb-dot dtb-y"></div><div class="dtb-dot dtb-g"></div></div>
+        <div class="dtb-label">Slack — Engineering Workspace</div>
+      </div>
+      <div class="demo-tabs">
+        <button class="dtab active" onclick="sw('p1',this)"><span>⚡</span>Proactive Alert</button>
+        <button class="dtab" onclick="sw('p2',this)"><span>🔁</span>PR Escalation</button>
+        <button class="dtab" onclick="sw('p3',this)"><span>📋</span>Weekly Digest</button>
+        <button class="dtab" onclick="sw('p4',this)"><span>🏢</span>Biz Req Change</button>
+        <button class="dtab" onclick="sw('p5',this)"><span>🔗</span>Cross-Team Block</button>
+        <button class="dtab" onclick="sw('p6',this)"><span>👥</span>Dev Dependency</button>
+        <button class="dtab" onclick="sw('p7',this)"><span>📅</span>Parallel Pull</button>
+      </div>
+
+      <!-- PANEL 1: Proactive alert — NO human trigger -->
+      <div class="dpanel active" id="p1">
+        <div class="slack-ui">
+          <div class="s-sidebar">
+            <div class="s-ws"><div class="s-ws-name">EngineerCo</div><div class="s-ws-status"><div class="s-online"></div>24 online</div></div>
+            <div class="s-section">
+              <div class="s-sec-label">Channels</div>
+              <div class="s-ch" onclick="sw('p1',document.querySelector('.dtab:nth-child(1)'))">🏠 general</div>
+              <div class="s-ch" onclick="sw('p1',document.querySelector('.dtab:nth-child(1)'))">💻 engineering</div>
+              <div class="s-ch active">📊 dev-visibility <span class="s-badge">2</span></div>
+              <div class="s-ch" onclick="sw('p1',document.querySelector('.dtab:nth-child(1)'))">🚀 releases</div>
+              <div class="s-ch" onclick="sw('p1',document.querySelector('.dtab:nth-child(1)'))">🐛 bugs</div>
+            </div>
+          </div>
+          <div class="s-main">
+            <div class="s-header"><div class="s-hname"># dev-visibility</div><div class="s-hdesc">· Delivery transparency · all team</div></div>
+            <div class="s-msgs">
+              <div class="s-msg">
+                <div class="s-av av-sys">🤖</div>
+                <div>
+                  <div class="s-mhdr"><span class="s-mname" style="color:#94A3B8;">System</span><span class="s-mtime">10:58 AM</span></div>
+                  <div class="s-mtext" style="color:#475569;font-size:12px;font-style:italic;">No messages since 9am. Team working. Last sprint event: standup at 9:15.</div>
+                </div>
+              </div>
+              <div style="height:12px;"></div>
+              <div class="s-msg">
+                <div class="s-av av-bot">⚡</div>
+                <div>
+                  <div class="s-mhdr"><span class="s-mname">DeliveryGuard</span><span class="s-mtime">11:00 AM</span></div>
+                  <div class="proactive-badge">Proactive alert — no human trigger</div>
+                  <div class="s-mtext">Hourly monitoring cycle complete. Flagging two tasks at elevated risk with 2 sprint days remaining.</div>
+                  <div class="ac">
+                    <div class="ac-hdr" style="background:rgba(248,113,113,0.12);">
+                      <span class="ac-icon">🚨</span>
+                      <span class="ac-title" style="color:var(--red);">Critical Risk — TASK-204 · Spillover probability 91%</span>
+                    </div>
+                    <div class="ac-body">
+                      <div class="ac-row"><span class="ac-lbl">Req changes (post-lock)</span><span class="ac-val warn">2 changes · @pm-rahul · +28% risk</span></div>
+                      <div class="ac-row"><span class="ac-lbl">PR-89 status</span><span class="ac-val danger">3 iterations · 22hrs open · +31% risk</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Team capacity</span><span class="ac-val danger">62% · @dev-karan sick · +18% risk</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Historical match</span><span class="ac-val warn">Sprint 12 pattern — spilled · +14% risk</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Developer flag</span><span class="ac-val ok">@priya protected — upstream causes</span></div>
+                      <div class="ac-flag flag-red">🚨 Manager escalated. DMs sent to @pm-rahul and @lead-arjun. Intervention required today.</div>
+                      <div class="ac-flag flag-amber" style="margin-top:6px;">⚡ Agent acted autonomously at 11:00am. No human triggered this alert.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="s-input-wrap"><div class="s-input"><div class="s-input-text">Message #dev-visibility</div><div class="s-input-icon">😊</div><div class="s-input-icon">📎</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: PR escalation -->
+      <div class="dpanel" id="p2">
+        <div class="slack-ui">
+          <div class="s-sidebar">
+            <div class="s-ws"><div class="s-ws-name">EngineerCo</div><div class="s-ws-status"><div class="s-online"></div>24 online</div></div>
+            <div class="s-section">
+              <div class="s-sec-label">Channels</div>
+              <div class="s-ch">🏠 general</div>
+              <div class="s-ch">💻 engineering</div>
+              <div class="s-ch active">📊 dev-visibility <span class="s-badge">1</span></div>
+              <div class="s-ch">🚀 releases</div>
+            </div>
+          </div>
+          <div class="s-main">
+            <div class="s-header"><div class="s-hname"># dev-visibility</div><div class="s-hdesc">· Delivery transparency · all team</div></div>
+            <div class="s-msgs">
+              <div class="s-msg"><div class="s-av av-lead">👨‍💼</div><div><div class="s-mhdr"><span class="s-mname">Arjun (Lead)</span><span class="s-mtime">3:41 PM</span></div><div class="s-mtext">Sent PR-89 back again — folder naming doesn't match our standard</div></div></div>
+              <div class="s-msg">
+                <div class="s-av av-bot">⚡</div>
+                <div>
+                  <div class="s-mhdr"><span class="s-mname">DeliveryGuard</span><span class="s-mtime">3:41 PM</span></div>
+                  <div class="proactive-badge" style="background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.2);color:var(--red);">GitHub webhook detected · 3rd PR iteration</div>
+                  <div class="ac">
+                    <div class="ac-hdr" style="background:rgba(248,113,113,0.1);">
+                      <span class="ac-icon">🔁</span>
+                      <span class="ac-title" style="color:var(--red);">PR Iteration Threshold Breached — PR-89</span>
+                    </div>
+                    <div class="ac-body">
+                      <div class="ac-row"><span class="ac-lbl">Iteration count</span><span class="ac-val danger">3 — threshold breached</span></div>
+                      <div class="ac-row"><span class="ac-lbl">This iteration</span><span class="ac-val warn">Naming convention (late-stage)</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Team baseline</span><span class="ac-val">Avg 2.3 iterations — this is above normal</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Attribution</span><span class="ac-val warn">Process gap — review checklist incomplete</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Developer flag</span><span class="ac-val ok">@priya protected — process cause, not dev</span></div>
+                      <div class="ac-flag flag-red">🚨 Manager notified. Convention issues must surface at iteration 1, not 3.</div>
+                      <div class="ac-flag flag-amber" style="margin-top:6px;">💡 Agent recommendation: PR review checklist needs a naming convention check at step 1.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="s-input-wrap"><div class="s-input"><div class="s-input-text">Message #dev-visibility</div><div class="s-input-icon">😊</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 3: Monday digest -->
+      <div class="dpanel" id="p3">
+        <div class="slack-ui">
+          <div class="s-sidebar">
+            <div class="s-ws"><div class="s-ws-name">EngineerCo</div><div class="s-ws-status"><div class="s-online"></div>24 online</div></div>
+            <div class="s-section">
+              <div class="s-sec-label">Channels</div>
+              <div class="s-ch">🏠 general</div>
+              <div class="s-ch">💻 engineering</div>
+              <div class="s-ch active">📊 dev-visibility <span class="s-badge">1</span></div>
+              <div class="s-ch">🚀 releases</div>
+            </div>
+          </div>
+          <div class="s-main">
+            <div class="s-header"><div class="s-hname"># dev-visibility</div><div class="s-hdesc">· Delivery transparency · all team</div></div>
+            <div class="s-msgs">
+              <div class="s-msg">
+                <div class="s-av av-bot">⚡</div>
+                <div>
+                  <div class="s-mhdr"><span class="s-mname">DeliveryGuard</span><span class="s-mtime">Monday 9:00 AM</span></div>
+                  <div class="proactive-badge" style="background:var(--green-bg);border-color:rgba(52,211,153,0.2);color:var(--green);">Auto-generated · Sprint 14 close · Learning loop complete</div>
+                  <div class="digest">
+                    <div class="digest-hdr"><span>📋</span><span class="digest-title">Sprint 14 — Delivery Intelligence Digest</span></div>
+                    <div class="digest-body">
+                      <div class="d-stat"><span class="d-lbl">Spillovers this sprint</span><span class="d-val" style="color:var(--red)">3 tasks</span></div>
+                      <div class="d-stat"><span class="d-lbl">Agent correctly predicted</span><span class="d-val" style="color:var(--green)">3 of 3 (100%)</span></div>
+                      <div class="d-stat"><span class="d-lbl">Avg hours before spillover flagged</span><span class="d-val" style="color:var(--amber)">38 hours early</span></div>
+                      <div class="d-stat"><span class="d-lbl">Req changes post-lock</span><span class="d-val" style="color:var(--amber)">9 changes · top source: @pm-rahul</span></div>
+                      <div class="d-stat"><span class="d-lbl">PR iterations</span><span class="d-val" style="color:var(--amber)">18 total · above team baseline</span></div>
+                      <div class="d-bars">
+                        <div class="d-bar-item"><div class="d-bar-lbl" style="color:var(--amber)">Req churn 40%</div><div class="d-bar"><div class="d-bar-fill" style="width:40%;background:var(--amber);"></div></div></div>
+                        <div class="d-bar-item"><div class="d-bar-lbl" style="color:var(--red)">PR loops 30%</div><div class="d-bar"><div class="d-bar-fill" style="width:75%;background:var(--red);"></div></div></div>
+                        <div class="d-bar-item"><div class="d-bar-lbl" style="color:var(--purple)">Capacity 20%</div><div class="d-bar"><div class="d-bar-fill" style="width:50%;background:var(--purple);"></div></div></div>
+                        <div class="d-bar-item"><div class="d-bar-lbl" style="color:var(--muted)">Dev owned 10%</div><div class="d-bar"><div class="d-bar-fill" style="width:25%;background:var(--muted);"></div></div></div>
+                      </div>
+                      <div class="d-stat"><span class="d-lbl">Clean deliveries</span><span class="d-val" style="color:var(--green)">14 tasks — zero churn or rework</span></div>
+                      <div class="d-stat"><span class="d-lbl">Memory update</span><span class="d-val" style="color:var(--blue)">Risk weights adjusted for this team</span></div>
+                      <div class="d-performers">
+                        <div class="d-perf-lbl">🏆 Top performers — zero attributed spillover</div>
+                        <div class="d-chips"><div class="d-chip">@priya</div><div class="d-chip">@dev-karan</div><div class="d-chip">@dev-meena</div></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="s-input-wrap"><div class="s-input"><div class="s-input-text">Message #dev-visibility</div><div class="s-input-icon">😊</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 4: Business requirement change — agent traces to stakeholder not PM -->
+      <div class="dpanel" id="p4">
+        <div class="slack-ui">
+          <div class="s-sidebar">
+            <div class="s-ws"><div class="s-ws-name">EngineerCo</div><div class="s-ws-status"><div class="s-online"></div>24 online</div></div>
+            <div class="s-section">
+              <div class="s-sec-label">Channels</div>
+              <div class="s-ch">🏠 general</div>
+              <div class="s-ch">💻 engineering</div>
+              <div class="s-ch active">📊 dev-visibility <span class="s-badge">1</span></div>
+              <div class="s-ch">🚀 releases</div>
+            </div>
+          </div>
+          <div class="s-main">
+            <div class="s-header"><div class="s-hname"># dev-visibility</div><div class="s-hdesc">· Delivery transparency · all team</div></div>
+            <div class="s-msgs">
+              <div class="s-msg"><div class="s-av av-pm">👤</div><div><div class="s-mhdr"><span class="s-mname">Rahul (PM)</span><span class="s-mtime">2:12 PM</span></div><div class="s-mtext">Just updated TASK-204 acceptance criteria — business has shifted the payment flow requirement after the client review call</div></div></div>
+              <div class="s-msg">
+                <div class="s-av av-bot">⚡</div>
+                <div>
+                  <div class="s-mhdr"><span class="s-mname">DeliveryGuard</span><span class="s-mtime">2:12 PM</span></div>
+                  <div class="proactive-badge" style="background:rgba(251,146,60,0.1);border-color:rgba(251,146,60,0.2);color:var(--orange);">Jira edit detected · tracing change origin</div>
+                  <div class="s-mtext">Jira activity log shows TASK-204 was updated by @pm-rahul — but agent traced the trigger upstream.</div>
+                  <div class="ac">
+                    <div class="ac-hdr" style="background:rgba(251,146,60,0.1);">
+                      <span class="ac-icon">🏢</span>
+                      <span class="ac-title" style="color:var(--orange);">Business-Driven Requirement Change — TASK-204</span>
+                    </div>
+                    <div class="ac-body">
+                      <div class="ac-row"><span class="ac-lbl">Jira edited by</span><span class="ac-val">@pm-rahul</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Change trigger</span><span class="ac-val warn">Client review call — business direction shift</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Attribution</span><span class="ac-val" style="color:var(--orange);">Business / stakeholder — not PM</span></div>
+                      <div class="ac-row"><span class="ac-lbl">PM role</span><span class="ac-val ok">Messenger only — @pm-rahul not at fault</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Sprint impact</span><span class="ac-val danger">+2 days rework · Day 6 of 10</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Developer flag</span><span class="ac-val ok">@priya protected — external cause</span></div>
+                      <div class="ac-flag flag-amber">⚡ Attribution: Business stakeholder decision. PM and developer both protected from delivery score impact.</div>
+                      <div class="ac-flag flag-red" style="margin-top:6px;">📋 Governance alert: mid-sprint business changes require sprint re-scope approval. Escalated to @engineering-manager.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="s-input-wrap"><div class="s-input"><div class="s-input-text">Message #dev-visibility</div><div class="s-input-icon">😊</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 5: Cross-team dependency block -->
+      <div class="dpanel" id="p5">
+        <div class="slack-ui">
+          <div class="s-sidebar">
+            <div class="s-ws"><div class="s-ws-name">EngineerCo</div><div class="s-ws-status"><div class="s-online"></div>24 online</div></div>
+            <div class="s-section">
+              <div class="s-sec-label">Channels</div>
+              <div class="s-ch">🏠 general</div>
+              <div class="s-ch">💻 engineering</div>
+              <div class="s-ch active">📊 dev-visibility <span class="s-badge">1</span></div>
+              <div class="s-ch">🚀 releases</div>
+            </div>
+          </div>
+          <div class="s-main">
+            <div class="s-header"><div class="s-hname"># dev-visibility</div><div class="s-hdesc">· Delivery transparency · all team</div></div>
+            <div class="s-msgs">
+              <div class="s-msg">
+                <div class="s-av av-bot">⚡</div>
+                <div>
+                  <div class="s-mhdr"><span class="s-mname">DeliveryGuard</span><span class="s-mtime">10:00 AM · Day 5</span></div>
+                  <div class="proactive-badge" style="background:rgba(251,146,60,0.1);border-color:rgba(251,146,60,0.2);color:var(--orange);">Cross-team dependency detected · 3 days blocked</div>
+                  <div class="s-mtext">Monitoring cycle flagged TASK-211 as blocked by an external team ticket. No human reported this.</div>
+                  <div class="ac">
+                    <div class="ac-hdr" style="background:rgba(251,146,60,0.1);">
+                      <span class="ac-icon">🔗</span>
+                      <span class="ac-title" style="color:var(--orange);">Cross-Team Dependency Block — TASK-211</span>
+                    </div>
+                    <div class="ac-body">
+                      <div class="ac-row"><span class="ac-lbl">Blocked since</span><span class="ac-val danger">Day 2 — 3 days unresolved</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Blocked by</span><span class="ac-val warn">INFRA-89 · Infrastructure team</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Blocking reason</span><span class="ac-val">Environment provisioning not complete</span></div>
+                      <div class="ac-row"><span class="ac-lbl">INFRA-89 status</span><span class="ac-val danger">In backlog · no assignee · no ETA</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Sprint days left</span><span class="ac-val warn">5 days · spillover risk 68%</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Attribution</span><span class="ac-val" style="color:var(--orange);">Infrastructure team — external dependency</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Developer flag</span><span class="ac-val ok">@dev-amit protected — blocked, not slow</span></div>
+                      <div class="ac-flag flag-amber">⚡ Agent auto-posted in #infra-team tagging @infra-lead: "INFRA-89 is blocking Sprint 14 delivery. Needs priority review."</div>
+                      <div class="ac-flag flag-red" style="margin-top:6px;">📋 If INFRA-89 unresolved by Day 7 — agent will escalate to both engineering managers automatically.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="s-input-wrap"><div class="s-input"><div class="s-input-text">Message #dev-visibility</div><div class="s-input-icon">😊</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 6: Dev-to-dev dependency -->
+      <div class="dpanel" id="p6">
+        <div class="slack-ui">
+          <div class="s-sidebar">
+            <div class="s-ws"><div class="s-ws-name">EngineerCo</div><div class="s-ws-status"><div class="s-online"></div>24 online</div></div>
+            <div class="s-section">
+              <div class="s-sec-label">Channels</div>
+              <div class="s-ch">🏠 general</div>
+              <div class="s-ch">💻 engineering</div>
+              <div class="s-ch active">📊 dev-visibility <span class="s-badge">1</span></div>
+              <div class="s-ch">🚀 releases</div>
+            </div>
+          </div>
+          <div class="s-main">
+            <div class="s-header"><div class="s-hname"># dev-visibility</div><div class="s-hdesc">· Delivery transparency · all team</div></div>
+            <div class="s-msgs">
+              <div class="s-msg">
+                <div class="s-av av-bot">⚡</div>
+                <div>
+                  <div class="s-mhdr"><span class="s-mname">DeliveryGuard</span><span class="s-mtime">9:00 AM · Day 4</span></div>
+                  <div class="proactive-badge" style="background:var(--purple-bg);border-color:rgba(167,139,250,0.2);color:var(--purple);">GitHub dependency map analysed · merge conflict risk</div>
+                  <div class="s-mtext">Agent scanned GitHub branch relationships. PR-91 cannot merge until PR-88 closes. Neither dev is aware the other is a blocker.</div>
+                  <div class="ac">
+                    <div class="ac-hdr" style="background:var(--purple-bg);">
+                      <span class="ac-icon">👥</span>
+                      <span class="ac-title" style="color:var(--purple);">Dev-to-Dev Dependency Detected — PR-88 → PR-91</span>
+                    </div>
+                    <div class="ac-body">
+                      <div class="ac-row"><span class="ac-lbl">Blocker PR</span><span class="ac-val warn">PR-88 · @dev-karan · open 28 hours</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Blocked PR</span><span class="ac-val">PR-91 · @dev-amit · cannot start review</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Dependency type</span><span class="ac-val">Shared auth module — overlapping changes</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Merge conflict risk</span><span class="ac-val danger">High — both modifying same 3 files</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Combined delay</span><span class="ac-val warn">+1.5 days if not coordinated now</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Attribution</span><span class="ac-val" style="color:var(--purple);">Process gap — no dependency mapping in sprint planning</span></div>
+                      <div class="ac-flag flag-blue">💬 Agent DMed both @dev-karan and @dev-amit: "Your PRs have overlapping changes on auth module. Sync needed before either merges."</div>
+                      <div class="ac-flag flag-amber" style="margin-top:6px;">📋 Recommendation: Add dependency check to sprint planning template — this pattern appeared in Sprint 11 and 13 as well.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="s-input-wrap"><div class="s-input"><div class="s-input-text">Message #dev-visibility</div><div class="s-input-icon">😊</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 7: Parallel project pull -->
+      <div class="dpanel" id="p7">
+        <div class="slack-ui">
+          <div class="s-sidebar">
+            <div class="s-ws"><div class="s-ws-name">EngineerCo</div><div class="s-ws-status"><div class="s-online"></div>24 online</div></div>
+            <div class="s-section">
+              <div class="s-sec-label">Channels</div>
+              <div class="s-ch">🏠 general</div>
+              <div class="s-ch">💻 engineering</div>
+              <div class="s-ch active">📊 dev-visibility <span class="s-badge">1</span></div>
+              <div class="s-ch">🚀 releases</div>
+            </div>
+          </div>
+          <div class="s-main">
+            <div class="s-header"><div class="s-hname"># dev-visibility</div><div class="s-hdesc">· Delivery transparency · all team</div></div>
+            <div class="s-msgs">
+              <div class="s-msg">
+                <div class="s-av av-bot">⚡</div>
+                <div>
+                  <div class="s-mhdr"><span class="s-mname">DeliveryGuard</span><span class="s-mtime">8:00 AM · Day 3</span></div>
+                  <div class="proactive-badge" style="background:var(--red-bg);border-color:rgba(248,113,113,0.2);color:var(--red);">Calendar intelligence · capacity anomaly detected</div>
+                  <div class="s-mtext">Morning monitoring cycle detected unusual calendar pattern across 2 developers. No one reported a project change.</div>
+                  <div class="ac">
+                    <div class="ac-hdr" style="background:var(--red-bg);">
+                      <span class="ac-icon">📅</span>
+                      <span class="ac-title" style="color:var(--red);">Parallel Project Pull Detected — Sprint 14</span>
+                    </div>
+                    <div class="ac-body">
+                      <div class="ac-row"><span class="ac-lbl">Affected devs</span><span class="ac-val danger">@dev-priya · @dev-karan (2 of 4)</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Calendar signal</span><span class="ac-val warn">Both in "Project Phoenix" meetings 3hrs/day</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Effective capacity loss</span><span class="ac-val danger">~37% of sprint team capacity gone</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Sprint re-scope done?</span><span class="ac-val danger">No — backlog unchanged</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Spillover probability</span><span class="ac-val danger">82% at current trajectory</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Attribution</span><span class="ac-val" style="color:var(--red);">Management decision — not developer performance</span></div>
+                      <div class="ac-row"><span class="ac-lbl">Developer flag</span><span class="ac-val ok">Both devs protected — capacity externally reduced</span></div>
+                      <div class="ac-flag flag-red">🚨 Agent alerted @engineering-manager: "Sprint 14 capacity reduced 37% due to parallel project assignment. Sprint re-scope required or spillover is inevitable."</div>
+                      <div class="ac-flag flag-amber" style="margin-top:6px;">📋 Auto-calculated revised sprint capacity: 6 story points deliverable vs 11 committed. Suggested de-scope list generated.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="s-input-wrap"><div class="s-input"><div class="s-input-text">Message #dev-visibility</div><div class="s-input-icon">😊</div></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<div class="section" id="problem">
+  <div class="wrap">
+    <div class="sec-eyebrow">02 — Problem Deep Dive</div>
+    <h2 class="sec-title">Nobody takes responsibility<br/>because the system <em>lets them not.</em></h2>
+    <p class="sec-body">Teams coordinate across Slack, Teams, and Confluence. Work gets planned, refined, and kicked off. Then more than 60% of it spills. The problem isn't talent — the system has no memory of who did what to whom, and when.</p>
+
+    <div class="context-bar">
+      <div class="context-bar-icon">🗂️</div>
+      <div>
+        <div class="context-bar-title">Where teams coordinate today — and why attribution is lost</div>
+        <div class="context-bar-desc">Five platforms in the average engineering team's stack. None of them track the cause of delays. They capture activity, not accountability. So when something breaks, everyone has plausible deniability.</div>
+        <div class="tool-chips">
+          <span class="tool-chip tc-slack">Slack — daily comms</span>
+          <span class="tool-chip tc-teams">Microsoft Teams — meetings</span>
+          <span class="tool-chip tc-confluence">Confluence — docs</span>
+          <span class="tool-chip tc-jira">Jira — tickets</span>
+          <span class="tool-chip tc-github">GitHub — code</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-strip">
+      <div class="ss-card"><div class="ss-n" style="color:var(--red)">60%+</div><div class="ss-l">Sprints end with undelivered committed work</div></div>
+      <div class="ss-card"><div class="ss-n" style="color:var(--amber)">0%</div><div class="ss-l">Teams that accurately attribute why it spilled</div></div>
+      <div class="ss-card"><div class="ss-n" style="color:var(--blue)">5+</div><div class="ss-l">Platforms checked to piece together what happened</div></div>
+      <div class="ss-card"><div class="ss-n" style="color:var(--purple)">∞</div><div class="ss-l">Times the developer gets blamed by default</div></div>
+    </div>
+
+    <!-- Developer causes -->
+    <div class="cause-cat-label" style="color:var(--blue)">— Developer-Side Causes</div>
+    <div class="cause-grid">
+      <div class="cc cc-blue">
+        <div class="cc-num">01</div>
+        <div class="cc-icon">🧠</div>
+        <div class="cc-title">Developer Skill Gap</div>
+        <div class="cc-desc">Developer underestimates complexity, lacks domain knowledge, or takes longer than expected due to unfamiliarity with the codebase or tech stack.</div>
+        <div class="cc-owner own-dev">⚙️ Dev responsible</div>
+        <div class="subcases">
+          <div class="subcase"><div class="sc-dot sd-blue"></div>Unfamiliar with legacy module — integration takes 3x estimated time</div>
+          <div class="subcase"><div class="sc-dot sd-blue"></div>New technology in stack — learning curve not accounted for in estimate</div>
+        </div>
+      </div>
+      <div class="cc cc-purple">
+        <div class="cc-num">02</div>
+        <div class="cc-icon">🔗</div>
+        <div class="cc-title">Intra-team Dev Dependency</div>
+        <div class="cc-desc">Dev A is blocked waiting for Dev B to complete a shared module, API, or database change. Both work on the same codebase but in conflicting sequences.</div>
+        <div class="cc-owner own-process">🔄 Process gap</div>
+        <div class="subcases">
+          <div class="subcase"><div class="sc-dot sd-purple"></div>Two devs on overlapping components — merge conflicts stall both</div>
+          <div class="subcase"><div class="sc-dot sd-purple"></div>Upstream API change breaks another dev's integration mid-sprint</div>
+        </div>
+      </div>
+      <div class="cc cc-teal">
+        <div class="cc-num">06</div>
+        <div class="cc-icon">🤒</div>
+        <div class="cc-title">Unplanned Absence</div>
+        <div class="cc-desc">Team capacity drops mid-sprint due to sick leave or emergency PTO. Work designed for 4 people gets absorbed by 2 with no sprint re-scoping.</div>
+        <div class="cc-owner own-ops">📋 Capacity planning</div>
+        <div class="subcases">
+          <div class="subcase"><div class="sc-dot sd-blue"></div>1 dev sick 2 days — no handoff, critical path task stalls</div>
+          <div class="subcase"><div class="sc-dot sd-purple"></div>Planned leave of 5 days not factored into sprint sizing</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Requirement causes -->
+    <div class="cause-cat-label" style="color:var(--amber)">— Requirement & Scope Causes</div>
+    <div class="cause-grid">
+      <div class="cc cc-amber">
+        <div class="cc-num">03</div>
+        <div class="cc-icon">📝</div>
+        <div class="cc-title">Requirement Changes Post-Refinement</div>
+        <div class="cc-desc">BA or PM changes scope, acceptance criteria, or business rules after the sprint has locked. Developer re-estimates, re-designs, and re-builds mid-delivery.</div>
+        <div class="cc-owner own-pm">📋 PM / BA responsible</div>
+        <div class="subcases">
+          <div class="subcase"><div class="sc-dot sd-amber"></div>New feature added after sprint planning — original timeline still expected</div>
+          <div class="subcase"><div class="sc-dot sd-amber"></div>Acceptance criteria changed Day 3 — dev already 60% through original spec</div>
+          <div class="subcase"><div class="sc-dot sd-red"></div>Stakeholder "small change" requires full architectural rethink</div>
+        </div>
+      </div>
+      <div class="cc cc-red">
+        <div class="cc-num">04</div>
+        <div class="cc-icon">🔁</div>
+        <div class="cc-title">Excessive PR Iteration Loops</div>
+        <div class="cc-desc">Team lead requests multiple rounds of changes on one PR within a single sprint. Each loop costs 4–8 hours. Late architectural feedback is the most expensive variant.</div>
+        <div class="cc-owner own-process">🔄 Review process</div>
+        <div class="subcases">
+          <div class="subcase"><div class="sc-dot sd-red"></div>Iteration 1: logic error — expected and manageable</div>
+          <div class="subcase"><div class="sc-dot sd-amber"></div>Iteration 2: naming convention — late-stage stylistic feedback</div>
+          <div class="subcase"><div class="sc-dot sd-purple"></div>Iteration 3: architecture concern — should have been caught in design review</div>
+        </div>
+      </div>
+      <div class="cc cc-orange">
+        <div class="cc-num">07</div>
+        <div class="cc-icon">🎯</div>
+        <div class="cc-title">Focus Distraction — Parallel Projects</div>
+        <div class="cc-desc">Management pulls team members to another initiative mid-sprint. Developer splits attention across two active workstreams with no adjustment to either timeline.</div>
+        <div class="cc-owner own-mgmt">🏢 Management decision</div>
+        <div class="subcases">
+          <div class="subcase"><div class="sc-dot sd-orange"></div>50% allocation to urgent client work — no sprint re-scope</div>
+          <div class="subcase"><div class="sc-dot sd-red"></div>2 of 4 devs pulled mid-sprint — remaining team can't absorb load</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- External causes -->
+    <div class="cause-cat-label" style="color:var(--orange)">— External & Cross-Team Causes</div>
+    <div class="cause-grid">
+      <div class="cc cc-orange">
+        <div class="cc-num">05</div>
+        <div class="cc-icon">🏢</div>
+        <div class="cc-title">Cross-Team & BU Dependencies</div>
+        <div class="cc-desc">Work requires approval, data, or deliverables from another team. Communication loops cause multi-day delays — security sign-offs, infra provisioning, third-party APIs.</div>
+        <div class="cc-owner own-ext">🌐 External dependency</div>
+        <div class="subcases">
+          <div class="subcase"><div class="sc-dot sd-orange"></div>Infra team hasn't provisioned environment — dev blocked Day 4</div>
+          <div class="subcase"><div class="sc-dot sd-amber"></div>Security approval taking 5+ days — feature can't go live</div>
+          <div class="subcase"><div class="sc-dot sd-purple"></div>Third-party API docs delayed — integration work can't start</div>
+        </div>
+      </div>
+      <div class="cc cc-red">
+        <div class="cc-num">08</div>
+        <div class="cc-icon">📉</div>
+        <div class="cc-title">Team Size Reduction Mid-Sprint</div>
+        <div class="cc-desc">Headcount drops during active development — sudden departure, team restructuring, or secondment to another project. Sprint scope unchanged as capacity shrinks.</div>
+        <div class="cc-owner own-mgmt">🏢 Org decision</div>
+        <div class="subcases">
+          <div class="subcase"><div class="sc-dot sd-red"></div>Developer exits mid-sprint — tasks redistributed without timeline extension</div>
+          <div class="subcase"><div class="sc-dot sd-amber"></div>Restructuring moves dev to another squad during active delivery</div>
+        </div>
+      </div>
+      <div class="cc cc-green">
+        <div class="cc-num">09</div>
+        <div class="cc-icon">⚡</div>
+        <div class="cc-title">Technical Debt & Environment Failures</div>
+        <div class="cc-desc">Legacy complexity, flaky test environments, or infra instability consume dev time not in estimates. Not a skill issue — a codebase and environment issue.</div>
+        <div class="cc-owner own-ops">⚙️ Technical context</div>
+        <div class="subcases">
+          <div class="subcase"><div class="sc-dot sd-blue"></div>Dev environment down 4 hours — full day effectively lost</div>
+          <div class="subcase"><div class="sc-dot sd-amber"></div>Undocumented legacy dependency found 60% into implementation</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sprint execution breakdown -->
+    <div class="cause-cat-label" style="color:var(--purple)">— Sprint Execution Breakdown · The 5 In-Sprint Failure Cases</div>
+    <div class="cc-wide">
+      <div class="cc-icon">🔬</div>
+      <div class="cc-title" style="font-size:17px;color:var(--white);">What Actually Happens Once the Sprint Starts</div>
+      <div class="cc-desc" style="font-size:14px;max-width:720px;">After backlog lock and dev kickoff — five recurring failure patterns emerge. Each has a distinct root cause, distinct owner, and distinct intervention. The current system treats all five identically: developer's fault.</div>
+      <div class="sprint-cases">
+        <div class="sprint-case">
+          <div class="sc-label">Case 01</div>
+          <div class="sc-title">Dev-to-Dev Dependency Block</div>
+          <div class="sc-desc">Dev A waiting on Dev B's PR before proceeding. No handoff protocol — work stalls silently while velocity metrics show nothing.</div>
+        </div>
+        <div class="sprint-case">
+          <div class="sc-label">Case 02</div>
+          <div class="sc-title">Lead PR Iteration Loop</div>
+          <div class="sc-desc">Team lead returns PR more than once per sprint. 3+ iterations on a single PR in one sprint = entire sprint effectively lost.</div>
+        </div>
+        <div class="sprint-case">
+          <div class="sc-label">Case 03</div>
+          <div class="sc-title">Team Size Reduction</div>
+          <div class="sc-desc">Mid-sprint departure or restructuring. Sprint scope unchanged. Remaining team physically cannot deliver what was committed.</div>
+        </div>
+        <div class="sprint-case">
+          <div class="sc-label">Case 04</div>
+          <div class="sc-title">Parallel Project Pull</div>
+          <div class="sc-desc">Management assigns team to another project without adjusting timeline. Both deliveries suffer with no record of why either was delayed.</div>
+        </div>
+        <div class="sprint-case">
+          <div class="sc-label">Case 05</div>
+          <div class="sc-title">Unplanned Leave Cascade</div>
+          <div class="sc-desc">In a 4-person team: 1 sick 2 days, 1 on planned leave 5 days. Effective capacity drops to 50% with no re-scoping conversation.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hidden-cost">
+      <div class="hc-left">
+        <div class="hc-eyebrow">The real cost</div>
+        <div class="hc-title">Spillover is a<br/>symptom.<br/><em>Silence</em> is<br/>the disease.</div>
+      </div>
+      <div class="hc-items">
+        <div class="hc-item"><div class="hc-arrow">→</div>Developer performance reviews absorb blame that belongs upstream. High performers disengage silently rather than fight a system that doesn't see them.</div>
+        <div class="hc-item"><div class="hc-arrow">→</div>Leadership makes hiring and resourcing decisions on corrupted data — they think they have a developer problem when they actually have a process and PM problem.</div>
+        <div class="hc-item"><div class="hc-arrow">→</div>PMs and leads face zero accountability because the system records that work spilled, never why, never who triggered it.</div>
+        <div class="hc-item"><div class="hc-arrow">→</div>Retrospectives become political — people defend themselves instead of fixing systems — because there's no shared source of truth to refer to.</div>
+        <div class="hc-item"><div class="hc-arrow">→</div>The same patterns repeat every single sprint because nothing was ever attributed, documented, or actioned at root cause level.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AGENTIC ARCHITECTURE -->
+<div class="section" id="agent">
+  <div class="wrap">
+    <div class="sec-eyebrow">03 — Agentic Architecture</div>
+    <h2 class="sec-title">Not a workflow.<br/>A <em>goal-driven agent.</em></h2>
+    <p class="sec-body">This is what separates DeliveryGuard from Zapier, Make, Gumloop, or any trigger-based automation. An automation waits for a human to poke it. An agent wakes up, decides what matters, and acts — without being asked.</p>
+
+    <!-- Automation vs Agentic comparison -->
+    <div class="agentic-vs">
+      <div class="vs-card bad">
+        <div class="vs-label vsl-bad">❌ Workflow Automation (Gumloop / Zapier)</div>
+        <div class="vs-title">Trigger → Action. That's it.</div>
+        <div class="vs-items">
+          <div class="vs-item"><span class="vs-icon">→</span> Human types a command to start anything</div>
+          <div class="vs-item"><span class="vs-icon">→</span> One input produces one output — no reasoning</div>
+          <div class="vs-item"><span class="vs-icon">→</span> Completely blind between triggers</div>
+          <div class="vs-item"><span class="vs-icon">→</span> Cannot decide what's important vs noise</div>
+          <div class="vs-item"><span class="vs-icon">→</span> No memory — same inputs always produce same outputs</div>
+          <div class="vs-item"><span class="vs-icon">→</span> Does not improve over time</div>
+        </div>
+      </div>
+      <div class="vs-card good">
+        <div class="vs-label vsl-good">✓ DeliveryGuard — True Agentic</div>
+        <div class="vs-title">Goal → Plan → Tool Use → Decide → Act → Learn</div>
+        <div class="vs-items">
+          <div class="vs-item good-item"><span class="vs-icon" style="color:var(--green)">✓</span> Wakes up every hour with no human trigger — pursues its own goal</div>
+          <div class="vs-item good-item"><span class="vs-icon" style="color:var(--green)">✓</span> Decides what data to retrieve — calls Jira, GitHub, calendar APIs autonomously</div>
+          <div class="vs-item good-item"><span class="vs-icon" style="color:var(--green)">✓</span> Reasons about risk — not rule matching, actual probabilistic reasoning</div>
+          <div class="vs-item good-item"><span class="vs-icon" style="color:var(--green)">✓</span> Chooses the right action based on risk level — DM, channel alert, or escalation</div>
+          <div class="vs-item good-item"><span class="vs-icon" style="color:var(--green)">✓</span> Persistent memory — learns each team's specific patterns over sprints</div>
+          <div class="vs-item good-item"><span class="vs-icon" style="color:var(--green)">✓</span> Self-corrects — reviews its own predictions vs outcomes after each sprint</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Four agentic loops -->
+    <div class="loop-diagram">
+      <div class="loop-title">The Four Autonomous Agent Loops — Running Continuously</div>
+      <div class="loops-grid">
+        <div class="loop-card l1">
+          <div class="loop-num">01</div>
+          <div class="loop-icon">👁️</div>
+          <div class="loop-name">Monitoring Loop</div>
+          <div class="loop-freq lf-blue">Every 60 minutes</div>
+          <div class="loop-desc">Agent wakes, pulls data from all connected sources, builds current state of every active sprint — no human involved.</div>
+          <div class="loop-steps">
+            <div class="loop-step"><div class="loop-step-dot"></div>Pull Jira ticket changes since last check</div>
+            <div class="loop-step"><div class="loop-step-dot"></div>Check GitHub for open PRs and iteration count</div>
+            <div class="loop-step"><div class="loop-step-dot"></div>Scan team calendar for absence or capacity events</div>
+            <div class="loop-step"><div class="loop-step-dot"></div>Compare current state vs sprint plan</div>
+          </div>
+        </div>
+        <div class="loop-card l2">
+          <div class="loop-num">02</div>
+          <div class="loop-icon">🧠</div>
+          <div class="loop-name">Risk Reasoning Loop</div>
+          <div class="loop-freq lf-purple">After every monitoring cycle</div>
+          <div class="loop-desc">Agent doesn't just detect events — it reasons about combined risk. A PR open 18hrs + capacity drop + Day 8 of 10-day sprint = 87% spillover probability. No human told it that.</div>
+          <div class="loop-steps">
+            <div class="loop-step"><div class="loop-step-dot"></div>Score each active task across 9 risk dimensions</div>
+            <div class="loop-step"><div class="loop-step-dot"></div>Calculate combined spillover probability</div>
+            <div class="loop-step"><div class="loop-step-dot"></div>Compare against team-specific thresholds from memory</div>
+            <div class="loop-step"><div class="loop-step-dot"></div>Decide: flag, alert, escalate, or monitor silently</div>
+          </div>
+        </div>
+        <div class="loop-card l3">
+          <div class="loop-num">03</div>
+          <div class="loop-icon">⚡</div>
+          <div class="loop-name">Autonomous Action Loop</div>
+          <div class="loop-freq lf-amber">When risk threshold crossed</div>
+          <div class="loop-desc">Agent decides which action to take based on risk severity — not a fixed rule. Low risk = quiet log. Medium = channel heads-up. High = direct DM to the blocker. Critical = manager escalation.</div>
+          <div class="loop-steps">
+            <div class="loop-step"><div class="loop-step-dot"></div>Risk &lt; 40%: silent log, continue monitoring</div>
+            <div class="loop-step"><div class="loop-step-dot"></div>Risk 40–65%: post heads-up to #dev-visibility</div>
+            <div class="loop-step"><div class="loop-step-dot"></div>Risk 65–85%: DM assigned dev + blocker directly</div>
+            <div class="loop-step"><div class="loop-step-dot"></div>Risk 85%+: alert manager, suggest sprint re-scope</div>
+          </div>
+        </div>
+        <div class="loop-card l4">
+          <div class="loop-num">04</div>
+          <div class="loop-icon">📈</div>
+          <div class="loop-name">Memory & Learning Loop</div>
+          <div class="loop-freq lf-green">After every sprint close</div>
+          <div class="loop-desc">Agent reviews what it flagged vs what actually spilled. Updates risk weights for each team specifically. Gets smarter — a team with chronic PR issues gets tighter thresholds than one with clean review history.</div>
+          <div class="loop-steps">
+            <div class="loop-step"><div class="loop-step-dot"></div>Compare predictions vs actual outcomes</div>
+            <div class="loop-step"><div class="loop-step-dot"></div>Identify missed signals and false positives</div>
+            <div class="loop-step"><div class="loop-step-dot"></div>Update team-specific risk weights in memory</div>
+            <div class="loop-step"><div class="loop-step-dot"></div>Surface retrospective insights automatically</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tool connections -->
+    <div class="arch-title" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:20px;">Tools The Agent Uses Autonomously</div>
+    <div class="tools-grid">
+      <div class="tool-card">
+        <div class="tool-icon">📋</div>
+        <div class="tool-name">Jira / Linear</div>
+        <div class="tool-use">Watches ticket changes after sprint lock. Detects scope additions, criteria edits, priority changes.</div>
+        <div class="tool-badge tb-watch">Continuous watch</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🐙</div>
+        <div class="tool-name">GitHub / GitLab</div>
+        <div class="tool-use">Monitors PR open time, iteration count, review patterns. Flags PRs approaching danger thresholds.</div>
+        <div class="tool-badge tb-read">Read + analyse</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">📅</div>
+        <div class="tool-name">Google / Outlook Calendar</div>
+        <div class="tool-use">Detects team capacity events — sick leave, OOO, meetings consuming dev time. Recalculates sprint capacity.</div>
+        <div class="tool-badge tb-read">Capacity tracking</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">💬</div>
+        <div class="tool-name">Slack</div>
+        <div class="tool-use">Surfaces findings, sends direct alerts to individuals, posts weekly digest. The human-facing layer.</div>
+        <div class="tool-badge tb-alert">Output channel</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🧠</div>
+        <div class="tool-name">Claude API</div>
+        <div class="tool-use">The reasoning engine. Analyses combined signals, attributes root cause, decides appropriate action, generates explanations.</div>
+        <div class="tool-badge tb-write">Core intelligence</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🗄️</div>
+        <div class="tool-name">Supabase (Memory)</div>
+        <div class="tool-use">Persistent storage for team history, risk weight models, past sprint outcomes. Enables learning across sprints.</div>
+        <div class="tool-badge tb-write">Agent memory</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🔔</div>
+        <div class="tool-name">PagerDuty / Webhooks</div>
+        <div class="tool-use">For critical escalations. Agent can trigger manager alerts outside Slack when risk crosses 85% threshold.</div>
+        <div class="tool-badge tb-alert">Escalation layer</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">📊</div>
+        <div class="tool-name">Confluence / Notion</div>
+        <div class="tool-use">Reads sprint documentation to understand original scope. Compares against ticket state to detect undocumented changes.</div>
+        <div class="tool-badge tb-read">Context source</div>
+      </div>
+    </div>
+
+    <!-- Agent decision logic -->
+    <div class="decision-tree">
+      <div class="dt-title">Agent Decision Tree — How It Chooses What Action To Take</div>
+      <div class="dt-row">
+        <div class="dt-condition"><strong>Jira ticket modified post-sprint-lock</strong> · criteria or scope changed</div>
+        <div class="dt-arrow">→</div>
+        <div class="dt-action act-amber"><strong>Log upstream change</strong> · attribute to PM/BA · protect dev score · flag if 2nd change on same task</div>
+      </div>
+      <div class="dt-row">
+        <div class="dt-condition"><strong>PR open for 18+ hours on Day 7+</strong> · combined with capacity below 80%</div>
+        <div class="dt-arrow">→</div>
+        <div class="dt-action act-red"><strong>Proactive DM to dev + lead</strong> · spillover risk 78% · suggest immediate sync · no human trigger needed</div>
+      </div>
+      <div class="dt-row">
+        <div class="dt-condition"><strong>3rd PR iteration on same PR</strong> · architectural feedback at iteration 2+</div>
+        <div class="dt-arrow">→</div>
+        <div class="dt-action act-purple"><strong>Alert manager</strong> · log as process attribution · recommend PR checklist review · protect dev score</div>
+      </div>
+      <div class="dt-row">
+        <div class="dt-condition"><strong>Calendar: 2+ team members unavailable</strong> · Day 5+ of sprint · 3+ tasks unresolved</div>
+        <div class="dt-arrow">→</div>
+        <div class="dt-action act-blue"><strong>Auto-suggest sprint re-scope</strong> · calculate revised capacity · DM PM with recommendation · no human trigger</div>
+      </div>
+      <div class="dt-row">
+        <div class="dt-condition"><strong>Sprint velocity tracking 40%+ behind</strong> · Day 7 of 10-day sprint</div>
+        <div class="dt-arrow">→</div>
+        <div class="dt-action act-red"><strong>Escalate to engineering manager</strong> · full attribution report · recommended actions · spillover now inevitable without intervention</div>
+      </div>
+    </div>
+
+    <!-- Prompt chain -->
+    <div style="margin-top:36px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:16px;">Claude Reasoning Chain — Proactive Risk Assessment</div>
+      <div class="prompt-chain">
+        <div class="pb">
+          <div class="pb-header"><span class="pb-role role-sys">System</span><span class="pb-label">Agent Goal + Reasoning Framework</span></div>
+          <div class="pb-body">You are <span class="hl">DeliveryGuard</span> — an autonomous sprint intelligence agent.
+
+Your persistent goal: <span class="hl2">protect sprint integrity by detecting spillover risk before it becomes spillover.</span>
+
+You act without being triggered. Every hour you receive fresh data and must decide:
+1. What has changed since last check?
+2. What is the current spillover probability for each active task?
+3. What action, if any, should you take right now?
+
+You have memory of this team's history. Use it.
+Risk categories: dev-skill | intra-dependency | req-churn | pr-loop | cross-team | absence | distraction | team-reduction | tech-debt
+
+Action thresholds:
+— Risk &lt;40%: log silently
+— Risk 40–65%: post to #dev-visibility
+— Risk 65–85%: DM dev + relevant blocker directly
+— Risk 85%+: escalate to manager + suggest sprint re-scope</div>
+        </div>
+        <div class="pb">
+          <div class="pb-header"><span class="pb-role role-usr">Data</span><span class="pb-label">Hourly Monitoring Cycle — Autonomous Input</span></div>
+          <div class="pb-body">Timestamp: <span class="hl">Day 8, 11:00 AM · Sprint 14 · 2 days remaining</span>
+
+Jira changes since last check:
+— TASK-204: acceptance criteria updated by @pm-rahul (2nd change this sprint)
+— TASK-207: no movement in 36 hours. Last activity: Day 6.
+
+GitHub:
+— PR-89 (TASK-204): 3 iterations. Last review: @lead-arjun. Open 22 hours.
+— PR-91 (TASK-207): not raised yet.
+
+Calendar:
+— @dev-karan: OOO today (sick)
+— Sprint capacity now at 62% of planned
+
+Memory (from previous 3 sprints):
+— This team averages 2.3 PR iterations per task. PR-89 at 3 is above baseline.
+— @pm-rahul has triggered req changes post-lock in 2 of last 3 sprints.
+— Last sprint: TASK-198 spilled for identical pattern. No action was taken.</div>
+        </div>
+        <div class="pb">
+          <div class="pb-header"><span class="pb-role role-ast">Agent</span><span class="pb-label">Autonomous Risk Assessment + Action Decision</span></div>
+          <div class="pb-body"><span class="hl">AUTONOMOUS ASSESSMENT — Day 8, Sprint 14</span>
+
+<span class="hl2">TASK-204 · Spillover probability: 91%</span>
+Contributing factors:
+— Req churn (2nd change): +28% risk · owner: @pm-rahul
+— PR iteration loop (3 cycles, 22hrs open): +31% risk · owner: @lead-arjun
+— Capacity at 62%: +18% risk
+— Historical pattern match (Sprint 12, TASK-198): +14% risk
+
+<span class="hl3">ACTION TAKEN (no human trigger): Manager escalation</span>
+Reason: 91% exceeds 85% threshold. Sprint end in 2 days. Intervention required now.
+— DM sent to @engineering-manager with full attribution report
+— DM sent to @lead-arjun: "PR-89 has been open 22hrs with 3 iterations. Sprint ends Day 10."
+— DM sent to @pm-rahul: "TASK-204 has had 2 scope changes. Current spillover risk: critical."
+
+<span class="hl2">TASK-207 · Spillover probability: 74%</span>
+— 36 hours no movement + PR not raised + 2 days left = high risk
+— ACTION: Post to #dev-visibility · DM @task-207-dev
+
+Memory update queued: req-churn pattern for @pm-rahul +1 instance</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- vs table -->
+    <div style="margin-top:48px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:20px;">DeliveryGuard vs Existing Tools</div>
+      <table class="vs-table">
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Zapier / Make</th>
+            <th>Gumloop</th>
+            <th>LinearB</th>
+            <th style="color:var(--amber)">DeliveryGuard</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="col-feature">Proactive monitoring (no trigger)</td><td class="cross">✗</td><td class="cross">✗</td><td class="partial">Partial</td><td class="check">✓ Every 60 mins</td></tr>
+          <tr><td class="col-feature">Autonomous tool use (Jira + GitHub + Calendar)</td><td class="cross">✗</td><td class="partial">Partial</td><td class="partial">Partial</td><td class="check">✓ All sources</td></tr>
+          <tr><td class="col-feature">Requirement churn attribution</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td><td class="check">✓ Core feature</td></tr>
+          <tr><td class="col-feature">Risk reasoning (probabilistic, not rule-based)</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td><td class="check">✓ Claude reasoning</td></tr>
+          <tr><td class="col-feature">Autonomous action selection</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td><td class="check">✓ 4-tier action model</td></tr>
+          <tr><td class="col-feature">Developer protection / correct attribution</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td><td class="check">✓ Core design goal</td></tr>
+          <tr><td class="col-feature">Persistent memory + per-team learning</td><td class="cross">✗</td><td class="cross">✗</td><td class="partial">Limited</td><td class="check">✓ Supabase memory store</td></tr>
+          <tr><td class="col-feature">Self-correction after sprint close</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td><td class="check">✓ Loop 4</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- OUTCOMES -->
+<div class="section" id="outcomes">
+  <div class="wrap">
+    <div class="sec-eyebrow">04 — Expected Outcomes</div>
+    <h2 class="sec-title">What changes when the<br/>agent is <em>always watching.</em></h2>
+    <p class="sec-body">A genuinely autonomous agent doesn't just report what happened — it changes what happens. These are the measurable outcomes for a 15–50 person engineering team within 60 days of deploying DeliveryGuard.</p>
+    <div class="outcomes-grid">
+      <div class="oc"><div class="oc-n" style="color:var(--amber)">38hrs</div><div class="oc-title">Average early warning before spillover</div><div class="oc-desc">Agent detects risk patterns 1–2 days before the sprint ends. Teams have time to intervene — re-scope, unblock, or escalate — rather than retrospecting after the fact.</div></div>
+      <div class="oc"><div class="oc-n" style="color:var(--green)">40%</div><div class="oc-title">Reduction in misattributed developer performance flags</div><div class="oc-desc">Upstream and operational causes are correctly attributed. Developer scores reflect actual ownership, not absorbed blame from PM changes or process failures.</div></div>
+      <div class="oc"><div class="oc-n" style="color:var(--blue)">Zero</div><div class="oc-title">Manual reporting or human triggers required</div><div class="oc-desc">The agent monitors, reasons, acts, and reports entirely autonomously. No slash commands, no weekly report compilation, no manager chasing data across five platforms.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="footer">
+    <div class="footer-brand">Delivery<em>Guard</em></div>
+    <div class="footer-note">Genuinely Agentic · Claude API · 4 autonomous loops · 8 tool integrations · 10 days to ship</div>
+  </div>
+</div>
+
+<script>
+function sw(id, btn) {
+  document.querySelectorAll('.dpanel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.dtab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  // sync sidebar active state within the current panel
+  document.querySelectorAll('.s-ch.active').forEach(ch => ch.classList.remove('active'));
+  const activePanel = document.getElementById(id);
+  if (activePanel) {
+    const devCh = activePanel.querySelector('.s-ch:nth-child(3)');
+    if (devCh) devCh.classList.add('active');
+  }
+}
+
+// Make sidebar channels switch between panels
+document.addEventListener('DOMContentLoaded', function() {
+  // Add hover style
+  document.querySelectorAll('.s-ch:not(.active)').forEach(ch => {
+    ch.style.cursor = 'pointer';
+  });
+});
+</script>
+</body>
+</html>
